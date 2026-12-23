@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - MediTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/dashboard}">MediTrack</a>
+        <a th:href="@{/dashboard}" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Medicine Expiry Report</h4>
+            <button onclick="window.print()" class="btn btn-outline-primary btn-sm">Print Report</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Quantity</th>
+                    <th>Mfg Date</th>
+                    <th>Expiry Date</th>
+                    <th>Reminder Days</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(medicines)}">
+                    <td colspan="6" class="text-center text-muted py-3">No medicines recorded.</td>
+                </tr>
+                <tr th:each="med : ${medicines}">
+                    <td th:text="${med.medicineName}">Paracetamol</td>
+                    <td th:text="${med.quantity}">10</td>
+                    <td th:text="${med.manufacturingDate != null ? med.manufacturingDate : '-'}">-</td>
+                    <td th:text="${med.expiryDate}">2026-12-25</td>
+                    <td th:text="${med.reminderDays}">30</td>
+                    <td th:text="${statusMap[med.medicineId]}">VALID</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

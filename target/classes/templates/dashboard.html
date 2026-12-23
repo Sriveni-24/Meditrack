@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MediTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/dashboard}">MediTrack</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link active" th:href="@{/dashboard}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/medicines/add}">Add Medicine</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/notifications}">
+                        Notifications
+                        <span th:if="${unreadCount > 0}" class="badge bg-danger ms-1" th:text="${unreadCount}">0</span>
+                    </a>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/reports}">Reports</a></li>
+            </ul>
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3">Hello, <strong th:text="${userName}">User</strong></span>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <!-- Safety Notice -->
+    <div class="alert alert-warning mb-4" role="alert">
+        <strong>Safety Reminder:</strong> Never consume expired medicines. Safely dispose of any medication past its expiry date.
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card p-3 text-center">
+                <h6 class="text-muted mb-1">Total Medicines</h6>
+                <h2 class="fw-bold text-primary mb-0" th:text="${totalMedicines}">0</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card p-3 text-center">
+                <h6 class="text-muted mb-1">Valid</h6>
+                <h2 class="fw-bold text-success mb-0" th:text="${validCount}">0</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card p-3 text-center">
+                <h6 class="text-muted mb-1">Expiring Soon</h6>
+                <h2 class="fw-bold text-warning mb-0" th:text="${expiringSoonCount}">0</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card p-3 text-center">
+                <h6 class="text-muted mb-1">Expired</h6>
+                <h2 class="fw-bold text-danger mb-0" th:text="${expiredCount}">0</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Actions -->
+    <div class="card p-3 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <form th:action="@{/dashboard}" method="get" class="d-flex gap-2">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search medicine name...">
+                <button type="submit" class="btn btn-outline-primary">Search</button>
+                <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/dashboard}" class="btn btn-outline-secondary">Clear</a>
+            </form>
+            <a th:href="@{/medicines/add}" class="btn btn-primary">+ Add Medicine</a>
+        </div>
+    </div>
+
+    <!-- Medicine Table -->
+    <div class="card p-3">
+        <h5 class="mb-3">Your Medicines</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Quantity</th>
+                    <th>Mfg Date</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(medicines)}">
+                    <td colspan="6" class="text-center text-muted py-4">No medicines found. Click "+ Add Medicine" to get started.</td>
+                </tr>
+                <tr th:each="med : ${medicines}">
+                    <td class="fw-semibold" th:text="${med.medicineName}">Paracetamol</td>
+                    <td th:text="${med.quantity}">10</td>
+                    <td th:text="${med.manufacturingDate != null ? med.manufacturingDate : '-'}">-</td>
+                    <td th:text="${med.expiryDate}">2026-12-25</td>
+                    <td>
+                        <span th:if="${statusMap[med.medicineId] == 'VALID'}" class="badge badge-valid px-2 py-1">Valid</span>
+                        <span th:if="${statusMap[med.medicineId] == 'EXPIRING_SOON'}" class="badge badge-expiring px-2 py-1">Expiring Soon</span>
+                        <span th:if="${statusMap[med.medicineId] == 'EXPIRED'}" class="badge badge-expired px-2 py-1">Expired</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/medicines/edit/{id}(id=${med.medicineId})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                        <form th:action="@{/medicines/delete/{id}(id=${med.medicineId})}" method="post" class="d-inline delete-form">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
